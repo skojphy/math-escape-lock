@@ -359,7 +359,8 @@ footer.page button.link{color:#c9b487}
     // ---- 입력 UI
     var ui = document.createElement('div');
     ui.className = 'field';
-    var slots = [], buf = [];
+    var slots = [];
+    var buf = new Array(lock.length).fill(null);
 
     if (lock.ui === 'text') {
       var inp = document.createElement('input');
@@ -519,7 +520,7 @@ footer.page button.link{color:#c9b487}
     if (lock.piece) {
       var chip = document.createElement('span');
       chip.className = 'chip';
-      chip.textContent = lock.piece;
+      chip.textContent = decodeB64(lock.piece);
       d.appendChild(chip);
     } else {
       var tick = document.createElement('span');
