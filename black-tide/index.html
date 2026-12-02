@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#042a31">
+<meta name="robots" content="noindex">
+<title>The Black Tide Cipher | Web locks</title>
+<style>
+:root{
+  --ink:#14232b; --ink-soft:#3c4a50; --gray:#78858c;
+  --cream:#fbf5e8; --panel:#f1eadb; --panel-d:#e7dcc4; --line:#cfc3a9;
+  --brass:#a2701f; --brass-l:#e0c795; --deep:#042a31; --deep-l:#0c3b43;
+  --sea:#1d5a61; --good:#1f6b4a; --bad:#8c3526; --white:#fff;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; padding:0 14px 40px;
+  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",-apple-system,
+    BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:var(--cream);
+  background:
+    radial-gradient(circle at 12% 4%, rgba(224,199,149,.16), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(29,90,97,.55), transparent 46%),
+    linear-gradient(180deg,#03222a 0%,#042a31 45%,#05303a 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+}
+.wrap{max-width:620px;margin:0 auto}
+header.hero{padding:26px 4px 14px;text-align:center}
+.kicker{
+  font-size:11px;letter-spacing:.22em;color:var(--brass-l);
+  text-transform:uppercase;font-weight:700;
+}
+h1{font-size:24px;line-height:1.28;margin:8px 0 6px;letter-spacing:-.01em}
+.sub{font-size:12.5px;color:#9fb6b8;letter-spacing:.16em;text-transform:uppercase}
+.progress{
+  display:inline-flex;align-items:center;gap:6px;margin-top:12px;
+  padding:7px 14px;border:1px solid rgba(224,199,149,.45);border-radius:999px;
+  font-size:12.5px;color:var(--brass-l);background:rgba(0,0,0,.18);
+}
+.progress .dot{width:7px;height:7px;border-radius:50%;background:var(--brass-l);opacity:.45}
+.progress .dot.on{opacity:1;background:#7fd4a8}
+.intro{
+  background:rgba(251,245,232,.07);border:1px solid rgba(224,199,149,.28);
+  border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.62;
+  color:#dfe8e6;margin:14px 0 18px;
+}
+.pieces{
+  background:rgba(251,245,232,.07);border:1px solid rgba(224,199,149,.28);
+  border-radius:14px;padding:12px 14px 14px;margin:0 0 20px;
+}
+.pieces h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-l);margin:0 0 4px}
+.pieces p{margin:0 0 10px;font-size:11.5px;color:#9fb6b8}
+.piece-row{display:flex;gap:8px;flex-wrap:wrap}
+.piece{
+  flex:1 1 0;min-width:46px;max-width:86px;aspect-ratio:1/1;border-radius:10px;
+  border:1.5px dashed rgba(224,199,149,.5);display:flex;align-items:center;
+  justify-content:center;background:rgba(0,0,0,.16);
+}
+.piece span{font-size:22px;font-weight:700;color:#8fa8ac}
+.piece.got{border-style:solid;border-color:var(--brass);background:linear-gradient(160deg,#f6e7c2,#e2c58c)}
+.piece.got span{color:#3a2a08}
+.fact-list{display:flex;flex-direction:column;gap:6px}
+.fact{font-size:12.5px;color:#9fb6b8;display:flex;gap:8px;align-items:flex-start}
+.fact b{color:#7fd4a8;font-weight:700}
+.fact.got{color:#e9f2ee}
+.fact.got span{color:#e9f2ee}
+.lock{
+  background:linear-gradient(180deg,#fdf8ee,#f6edda);
+  border-radius:18px;padding:16px 15px 15px;margin-bottom:14px;color:var(--ink);
+  border:1px solid rgba(162,112,31,.35);
+  box-shadow:0 10px 24px rgba(0,0,0,.22);
+}
+.lock .head{display:flex;align-items:center;gap:10px}
+.badge{
+  width:38px;height:38px;border-radius:11px;flex:0 0 38px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:15px;background:var(--panel-d);color:#6b5426;
+}
+.lock.on .badge{background:linear-gradient(160deg,#c99a3e,#8a5f12);color:#fff}
+.lock.done .badge{background:linear-gradient(160deg,#2f8f68,#1c6647);color:#fff}
+.lock h2{font-size:16.5px;margin:0;line-height:1.3}
+.lock .tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.status{
+  margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.06em;
+  padding:5px 10px;border-radius:999px;background:var(--panel-d);color:#6b5426;
+  white-space:nowrap;
+}
+.lock.on .status{background:#f6e2b8;color:#7a5410}
+.lock.done .status{background:#d8ecdf;color:var(--good)}
+.mission{font-size:13.5px;line-height:1.6;color:#2f3d43;margin:11px 0 0}
+.fmt{font-size:11.5px;color:#6d7780;margin:8px 0 0;letter-spacing:.02em}
+.fmt b{color:#4a3c1e}
+.field{margin-top:12px}
+input.code{
+  width:100%;padding:13px 12px;border-radius:12px;border:2px solid #b9a67f;
+  background:#fff;color:var(--ink);font-size:20px;font-weight:700;
+  letter-spacing:.26em;text-align:center;text-transform:uppercase;
+  font-family:inherit;outline:none;
+}
+input.code::placeholder{color:#b3ab99;letter-spacing:.06em;font-weight:400;font-size:14px}
+input.code:focus{border-color:var(--brass);box-shadow:0 0 0 3px rgba(162,112,31,.18)}
+input.code:disabled{background:#eef0ec;color:#4d6f5c}
+.slots{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.slot{
+  flex:1 1 0;max-width:64px;aspect-ratio:1/1;border-radius:12px;border:2px solid #b9a67f;
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:700;color:var(--ink);cursor:pointer;user-select:none;
+  padding:0;font-family:inherit;
+}
+.slot.filled{border-color:var(--brass);background:#fdf3dc}
+.keypad{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.key{
+  min-width:56px;height:48px;padding:0 12px;border-radius:12px;border:1.5px solid #b9a67f;
+  background:#fff;font-size:20px;font-weight:700;color:var(--ink);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-family:inherit;
+}
+.key:hover{background:#f6ecd6}
+.key:active{transform:translateY(1px)}
+.keys-hint{font-size:11.5px;color:#6d7780;text-align:center;margin:0 0 8px}
+.row{display:flex;gap:8px;margin-top:11px}
+button.primary{
+  flex:1 1 auto;height:48px;border-radius:12px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,#c99a3e,#8a5f12);color:#fff;font-size:15px;
+  font-weight:700;letter-spacing:.03em;font-family:inherit;
+  box-shadow:0 4px 0 #6d4a0c;
+}
+button.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #6d4a0c}
+button.primary:disabled{background:#cfc6b2;box-shadow:0 4px 0 #b3aa96;cursor:default}
+button.ghost{
+  height:48px;padding:0 14px;border-radius:12px;border:1.5px solid #b9a67f;
+  background:transparent;color:#6b5426;font-size:13.5px;font-weight:700;cursor:pointer;
+  font-family:inherit;
+}
+button.link{
+  border:0;background:none;color:#8a5f12;font-size:12.5px;text-decoration:underline;
+  cursor:pointer;padding:6px 0;font-family:inherit;
+}
+.msg{min-height:18px;margin-top:10px;font-size:13px;line-height:1.5}
+.msg.bad{color:var(--bad)}
+.msg.good{color:var(--good);font-weight:700}
+.hintbox{
+  margin-top:8px;background:#f4ead3;border-left:3px solid var(--brass);
+  border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.55;color:#4a3c1e;
+}
+.reveal{
+  margin-top:12px;background:#e6f3ea;border:1px solid #a8cfb7;border-radius:12px;
+  padding:12px 13px;font-size:13px;line-height:1.55;color:#1c4a33;
+}
+.reveal .chip{
+  display:inline-flex;width:30px;height:30px;border-radius:7px;background:#1f6b4a;
+  color:#fff;font-weight:800;align-items:center;justify-content:center;
+  margin-right:7px;vertical-align:middle;font-size:15px;
+}
+.lockedcard{
+  background:rgba(251,245,232,.06);border:1px dashed rgba(224,199,149,.35);
+  border-radius:16px;padding:14px 15px;margin-bottom:14px;color:#9fb6b8;
+}
+.lockedcard .head{display:flex;align-items:center;gap:10px}
+.lockedcard h2{font-size:15px;margin:0;color:#c9d5cf}
+.lockedcard p{margin:8px 0 0;font-size:12.5px}
+.win{
+  background:linear-gradient(160deg,#fff6df,#f1dfb6);border:2px solid var(--brass);
+  border-radius:18px;padding:20px 18px;text-align:center;color:#3a2a08;
+  box-shadow:0 12px 30px rgba(0,0,0,.3);margin-bottom:16px;
+}
+.win .crest{font-size:34px;line-height:1}
+.win h2{font-size:20px;margin:8px 0 10px;letter-spacing:.02em}
+.win p{font-size:13.5px;line-height:1.62;margin:0 0 10px}
+.win .note{font-size:11.5px;color:#6b5426}
+footer.page{
+  margin-top:22px;text-align:center;font-size:11.5px;color:#8fa8ac;line-height:1.7;
+}
+footer.page button.link{color:#c9b487}
+.toast{
+  position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);
+  background:#fdf8ee;color:#1f4a33;border:1px solid #a8cfb7;border-radius:12px;
+  padding:10px 16px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:9;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (min-width:520px){
+  h1{font-size:28px}
+  body{padding:0 24px 48px}
+}
+@media print{body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">CASE FILE 004</div>
+  <h1>The Black Tide Cipher</h1>
+  <div class="sub">Web locks</div>
+  <div class="progress" id="progress">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="dot"></span><span class="dot"></span>
+    <span id="progress-text">0 / 5 open</span>
+  </div>
+</header>
+
+<p class="intro">Work the printed mission sheet first. When your arithmetic is done, enter the code here to open the lock. The locks open in order, and Lock 5 opens only after Locks 1 to 4 are open.</p>
+
+<section class="pieces">
+  <h2>Seal facts you hold</h2>
+  <p>Each lock you open hands you one fact.</p>
+  <div id="piece-box"><div class="fact-list"><div class="fact" data-n="1"><b>1</b><span>-</span></div><div class="fact" data-n="2"><b>2</b><span>-</span></div><div class="fact" data-n="3"><b>3</b><span>-</span></div><div class="fact" data-n="4"><b>4</b><span>-</span></div></div></div>
+</section>
+
+<main id="locks"></main>
+
+<section class="win" id="win" hidden>
+  <div class="crest">🗝️</div>
+  <h2>Chest open</h2>
+  <p>The tag turns, the hasp lifts, and the hoard of the Black Tide is yours. You have opened all five locks.</p>
+  <p class="note">Sign the salvage certificate on page 9.</p>
+  <button class="ghost" id="again" type="button" style="margin-top:6px">Play again</button>
+</section>
+
+<footer class="page">
+  The Black Tide Cipher / web locks<br>Progress is saved on this device.<br>
+  <button class="link" id="reset" type="button">Start over</button>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script type="application/json" id="lock-data">{"edition": "black-tide", "version": "v1", "locks": [{"n": 1, "fact": "RmFjdCAxOiB0aGUgd2F0Y2h3b3JkIGhhcyA1IGxldHRlcnMu", "title": "The Watchword", "ui": "text", "form": "letters", "length": 5, "mission": "Turn each of the five numbers into a letter on the A1Z26 dial. Five letters make the watchword.", "fmt": "5 letters", "placeholder": "five letters", "hint": "A percent is a share out of a hundred. Read the number on the dial: 1 is A.", "reveal": "RmFjdCAxOiB0aGUgd2F0Y2h3b3JkIGhhcyA1IGxldHRlcnMuIExvY2sgMiBpcyBvcGVuLg==", "wrong": "Not yet. Check each number on the dial: 1 is A and 26 is Z.", "salt": "6a76610b032f7448d0f87a83", "pepper": "ea5a80429e7841dd79adf3b5", "hash": "rKpy0dD3R8Ce9jVpOGOfV9S8T60y8OXj5ln7umKrcEI="}, {"n": 2, "fact": "RmFjdCAyOiA0IGtlZ3MgZmlyZS4=", "title": "Five Kegs, One Shot", "ui": "symbols", "form": "symbols_en", "length": 4, "mission": "Compare the kegs as percentages and place the four symbols that fire, strongest charge first.", "fmt": "4 symbols", "symbols": ["★", "▲", "◆", "●", "■"], "hint": "Add powder and filler to get the whole keg, then rank the percentages.", "reveal": "RmFjdCAyOiA0IGtlZ3MgZmlyZS4gTG9jayAzIGlzIG9wZW4u", "wrong": "Not yet. Add powder and filler to get the whole keg, then rank the percentages.", "salt": "ac2b3191d769e242639d2aa4", "pepper": "671020ecfd228e77c03e33d9", "hash": "3AWCj7ZJwo313lGfdB0DRDzDcct+keFe599KT7BRJ48="}, {"n": 3, "fact": "RmFjdCAzOiB0aGUgbGFzdCBoZWFkaW5nIGlzIEUu", "title": "The Compass Log", "ui": "dirs", "form": "dirs", "length": 4, "mission": "Find the percent change for each entry, then place the heading it points to.", "fmt": "4 headings (N, E, S, W)", "dirs": ["N", "E", "S", "W"], "hint": "Percent change is the difference divided by the speed you started with.", "reveal": "RmFjdCAzOiB0aGUgbGFzdCBoZWFkaW5nIGlzIEUuIExvY2sgNCBpcyBvcGVuLg==", "wrong": "Not yet. Measure each change from the first speed, and let the sign pick the heading.", "salt": "14cd03b1ec85eb6770b1e7e8", "pepper": "a2e733706fd1107551190df0", "hash": "POavgLvq8Yj9u0eSTWpADMsZz2V5xRzJFbfRUJcPG8Y="}, {"n": 4, "fact": "RmFjdCA0OiB0aGUgcGxhdGUgcmVhZHMgSE9MRC4=", "title": "The Keel Plate", "ui": "text", "form": "letters", "length": 4, "mission": "Count back each plate letter by the shift of its entry. Four letters make the word.", "fmt": "4 letters", "placeholder": "four letters", "hint": "The plate letters sit forward of the real ones, so count back on the dial.", "reveal": "RmFjdCA0OiB0aGUgcGxhdGUgcmVhZHMgSE9MRC4gTG9jayA1IGlzIG9wZW4u", "wrong": "Not yet. Count back each shift, and carry on from Z when you run off the front.", "salt": "479cfa82d29994a72d14c4ff", "pepper": "86c9def57efc3e9af6a49d0d", "hash": "3hml7fssZ0PI1jlORKPa2FcrKU6Nu2p+8EbLZKCwD4U="}, {"n": 5, "title": "The Hoard Tag", "ui": "text", "form": "tag", "length": 5, "mission": "Bring down the three facts and the plate word, follow the quartermaster's rules, then stamp the tag.", "fmt": "letter and 4 digits", "placeholder": "D0000", "hint": "Holds from the kegs, bags from the watchword, 90 coins a bag, then the Crown's quarter.", "reveal": "VGhlIHRhZyByZWFkcyBEMTM1MC4gVGhlIGNoZXN0IGlzIG9wZW4u", "wrong": "Not yet. Check the holds, the bags and the Crown's quarter.", "salt": "5830cf57998eb7d014e0f351", "pepper": "f9da4718901883d53ce2d6bc", "hash": "WF9ZGDVp48fbAohjwM5ObrADNi4J/B+dUYrHJQRbh0c="}], "text": {"progress": "{n} / 5 open", "format": "Answer", "locked": "Locked", "open": "Open", "locked_note": "Open the lock before this one first.", "check": "Open the lock", "clear": "Clear", "hint": "Show a hint", "hint_hide": "Hide the hint", "solved_note": "This lock is open.", "reset_ask": "Clear your progress and start over?", "slots_hint": "Tap a symbol to fill the next box. Tap a box to clear it.", "slots_hint_dirs": "Tap a heading to fill the next box. Tap a box to clear it.", "next": "The next lock is open.", "fill_all": "Fill every box first.", "toast": "Lock {n} open"}}</script>
+<script>
+(function(){
+  var DATA = JSON.parse(document.getElementById('lock-data').textContent);
+  var KEY = 'math-escape-lock:' + DATA.edition + ':' + DATA.version;
+  var state = {solved: []};
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var p = JSON.parse(raw); if (p && Array.isArray(p.solved)) state = p; }
+  } catch (e) {}
+  var locks = DATA.locks;
+  var el = {};
+
+  function norm(form, s) {
+    if (form === 'letters') return s.toUpperCase().replace(/[^A-Z]/g, '');
+    if (form === 'dirs') return s.toUpperCase().replace(/[^NESW]/g, '');
+    if (form === 'tag') return s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (form === 'symbols_ko') {
+      var map = {'\u25b3':'\u25b2','\u25b2':'\u25b2','\u25bd':'\u25bc','\u25c1':'\u25c0',
+                 '\u25c7':'\u25c6','\u25c6':'\u25c6','\u25cb':'\u25cf','\u25ef':'\u25cf',
+                 '\u25cf':'\u25cf','\u25a1':'\u25a0','\u25a0':'\u25a0','\u2610':'\u25a0'};
+      return Array.from(s).map(function(ch){ return map[ch] || ''; }).join('');
+    }
+    if (form === 'symbols_en') {
+      var names = {'\u2605':'STAR','\u25b2':'TRIANGLE','\u25c6':'DIAMOND',
+                   '\u25cf':'CIRCLE','\u25a0':'SQUARE'};
+      return Array.from(s).map(function(ch){ return names[ch] || ''; })
+        .filter(function(x){ return !!x; }).join('-');
+    }
+    return s.toUpperCase().replace(/\s+/g, '');
+  }
+
+  function b64(buf) {
+    var bytes = new Uint8Array(buf), s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+
+  function utf8(s) { return new TextEncoder().encode(s); }
+
+  async function matches(lock, answer) {
+    var text = lock.salt + '|' + answer + '|' + lock.pepper;
+    var buf = await crypto.subtle.digest('SHA-256', utf8(text));
+    return b64(buf) === lock.hash;
+  }
+
+  function unlockedCount() { return state.solved.length; }
+  function isSolved(n) { return state.solved.indexOf(n) >= 0; }
+  function isOpen(n) { return n === 1 || isSolved(n - 1); }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    paintProgress();
+  }
+
+  function paintProgress() {
+    var n = unlockedCount();
+    document.getElementById('progress-text').textContent =
+      DATA.text.progress.replace('{n}', n);
+    var dots = document.querySelectorAll('#progress .dot');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.toggle('on', i < n);
+    }
+    paintPieces();
+  }
+
+  function paintPieces() {
+    var box = document.getElementById('piece-box');
+    if (!box) return;
+    var items = box.querySelectorAll('.piece, .fact');
+    for (var i = 0; i < items.length; i++) {
+      var n = parseInt(items[i].getAttribute('data-n'), 10);
+      var lock = null;
+      for (var k = 0; k < locks.length; k++) if (locks[k].n === n) lock = locks[k];
+      var done = isSolved(n) && lock;
+      var text = '';
+      if (done) text = decodeB64(lock.piece || lock.fact || '');
+      if (items[i].classList.contains('piece')) {
+        items[i].classList.toggle('got', !!done);
+        items[i].querySelector('span').textContent = done ? text : '?';
+      } else {
+        items[i].classList.toggle('got', !!done);
+        items[i].querySelector('span').textContent = done ? text : '-';
+      }
+    }
+  }
+
+  function card(lock) {
+    var done = isSolved(lock.n), open = isOpen(lock.n);
+    var box = document.createElement('section');
+    box.className = 'lock' + (done ? ' done' : (open ? ' on' : ''));
+    box.id = 'lock' + lock.n;
+
+    var head = document.createElement('div');
+    head.className = 'head';
+    head.innerHTML = '<div class="badge">' + lock.n + '</div>' +
+      '<h2></h2>' +
+      '<div class="status">' + (done ? DATA.text.open : (open ? 'OPEN' : DATA.text.locked)) + '</div>';
+    head.querySelector('h2').textContent = lock.title;
+    if (open && !done) head.querySelector('.status').textContent = DATA.text.open;
+    box.appendChild(head);
+
+    var m = document.createElement('p');
+    m.className = 'mission';
+    m.textContent = lock.mission;
+    box.appendChild(m);
+
+    var f = document.createElement('p');
+    f.className = 'fmt';
+    f.innerHTML = '<b>' + DATA.text.format + ':</b> ';
+    f.appendChild(document.createTextNode(lock.fmt));
+    box.appendChild(f);
+
+    if (!open) {
+      var lp = document.createElement('p');
+      lp.className = 'mission';
+      lp.style.color = '#6d7780';
+      lp.textContent = DATA.text.locked_note;
+      box.appendChild(lp);
+      return box;
+    }
+
+    if (done) {
+      var sn = document.createElement('p');
+      sn.className = 'msg good';
+      sn.textContent = DATA.text.solved_note;
+      box.appendChild(sn);
+      box.appendChild(revealNode(lock));
+      return box;
+    }
+
+    // ---- 입력 UI
+    var ui = document.createElement('div');
+    ui.className = 'field';
+    var slots = [], buf = [];
+
+    if (lock.ui === 'text') {
+      var inp = document.createElement('input');
+      inp.className = 'code';
+      inp.type = 'text';
+      inp.maxLength = lock.length;
+      inp.autocomplete = 'off';
+      inp.autocapitalize = 'characters';
+      inp.spellcheck = false;
+      inp.placeholder = lock.placeholder || '';
+      inp.setAttribute('aria-label', DATA.text.format + ': ' + lock.fmt);
+      ui.appendChild(inp);
+      el['in' + lock.n] = inp;
+    } else {
+      var rowA = document.createElement('div');
+      rowA.className = 'slots';
+      for (var i = 0; i < lock.length; i++) {
+        (function(i){
+          var s = document.createElement('button');
+          s.type = 'button';
+          s.className = 'slot';
+          s.textContent = '';
+          s.setAttribute('aria-label', 'box ' + (i + 1));
+          s.addEventListener('click', function(){ buf[i] = null; drawSlots(); });
+          rowA.appendChild(s);
+          slots.push(s);
+        })(i);
+      }
+      var hint = document.createElement('p');
+      hint.className = 'keys-hint';
+      hint.textContent = lock.ui === 'dirs' ? DATA.text.slots_hint_dirs : DATA.text.slots_hint;
+      var pad = document.createElement('div');
+      pad.className = 'keypad';
+      (lock.symbols || lock.dirs).forEach(function(ch){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'key';
+        b.textContent = ch;
+        b.addEventListener('click', function(){
+          var at = buf.indexOf(null);
+          if (at < 0) { buf[lock.length - 1] = ch; } else { buf[at] = ch; }
+          drawSlots();
+        });
+        pad.appendChild(b);
+      });
+      ui.appendChild(hint);
+      ui.appendChild(rowA);
+      ui.appendChild(pad);
+      el['buf' + lock.n] = buf;
+    }
+
+    function drawSlots() {
+      for (var i = 0; i < slots.length; i++) {
+        slots[i].textContent = buf[i] || '';
+        slots[i].classList.toggle('filled', !!buf[i]);
+      }
+    }
+    drawSlots();
+
+    // ---- 동작 줄
+    var actions = document.createElement('div');
+    actions.className = 'row';
+    var go = document.createElement('button');
+    go.className = 'primary';
+    go.type = 'button';
+    go.textContent = DATA.text.check;
+    var clr = document.createElement('button');
+    clr.className = 'ghost';
+    clr.type = 'button';
+    clr.textContent = DATA.text.clear;
+    actions.appendChild(go);
+    actions.appendChild(clr);
+    ui.appendChild(actions);
+
+    var msg = document.createElement('p');
+    msg.className = 'msg';
+    msg.setAttribute('role', 'status');
+    msg.setAttribute('aria-live', 'polite');
+    ui.appendChild(msg);
+
+    var hintBtn = document.createElement('button');
+    hintBtn.className = 'link';
+    hintBtn.type = 'button';
+    hintBtn.textContent = DATA.text.hint;
+    var hintBox = document.createElement('div');
+    hintBox.className = 'hintbox';
+    hintBox.hidden = true;
+    hintBox.textContent = lock.hint;
+    hintBtn.addEventListener('click', function(){
+      hintBox.hidden = !hintBox.hidden;
+      hintBtn.textContent = hintBox.hidden ? DATA.text.hint : DATA.text.hint_hide;
+    });
+    ui.appendChild(hintBtn);
+    ui.appendChild(hintBox);
+    box.appendChild(ui);
+
+    function value() {
+      if (lock.ui === 'text') return el['in' + lock.n].value;
+      var parts = [];
+      for (var i = 0; i < buf.length; i++) parts.push(buf[i] || '');
+      return parts.join('');
+    }
+
+    async function submit() {
+      var raw = value();
+      if (lock.ui !== 'text') {
+        var gaps = 0;
+        for (var i = 0; i < buf.length; i++) if (!buf[i]) gaps++;
+        if (gaps) {
+          msg.className = 'msg bad';
+          msg.textContent = DATA.text.fill_all;
+          return;
+        }
+      }
+      var answer = norm(lock.form, raw);
+      if (!answer) {
+        msg.className = 'msg bad';
+        msg.textContent = DATA.text.fill_all;
+        return;
+      }
+      go.disabled = true;
+      msg.className = 'msg';
+      msg.textContent = '...';
+      var ok = false;
+      try { ok = await matches(lock, answer); } catch (e) { ok = false; }
+      go.disabled = false;
+      if (ok) {
+        state.solved.push(lock.n);
+        state.solved.sort(function(a, b){ return a - b; });
+        save();
+        msg.className = 'msg good';
+        msg.textContent = DATA.text.next;
+        render();
+        toast(DATA.text.toast.replace('{n}', lock.n));
+      } else {
+        msg.className = 'msg bad';
+        msg.textContent = lock.wrong;
+      }
+    }
+
+    go.addEventListener('click', submit);
+    clr.addEventListener('click', function(){
+      if (lock.ui === 'text') { el['in' + lock.n].value = ''; }
+      else { for (var i = 0; i < buf.length; i++) buf[i] = null; drawSlots(); }
+      msg.textContent = '';
+      msg.className = 'msg';
+    });
+    box.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && lock.ui === 'text') { e.preventDefault(); submit(); }
+    });
+    return box;
+  }
+
+  function revealNode(lock) {
+    var d = document.createElement('div');
+    d.className = 'reveal';
+    if (lock.piece) {
+      var chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = lock.piece;
+      d.appendChild(chip);
+    } else {
+      var tick = document.createElement('span');
+      tick.className = 'chip';
+      tick.textContent = 'OK';
+      tick.style.fontSize = '11px';
+      d.appendChild(tick);
+    }
+    d.appendChild(document.createTextNode(decodeB64(lock.reveal)));
+    return d;
+  }
+
+  function decodeB64(s) {
+    try {
+      var bin = atob(s);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    } catch (e) { return ''; }
+  }
+
+  var toastTimer = null;
+  function toast(text) {
+    var t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  }
+
+  function render() {
+    var host = document.getElementById('locks');
+    host.innerHTML = '';
+    for (var i = 0; i < locks.length; i++) host.appendChild(card(locks[i]));
+    var winBox = document.getElementById('win');
+    if (isSolved(5)) {
+      winBox.hidden = false;
+    } else {
+      winBox.hidden = true;
+    }
+    paintProgress();
+    if (isSolved(5)) {
+      winBox.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
+  }
+
+  document.getElementById('reset').addEventListener('click', function(){
+    if (!confirm(DATA.text.reset_ask)) return;
+    state = {solved: []};
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    render();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+  var again = document.getElementById('again');
+  if (again) again.addEventListener('click', function(){
+    state = {solved: []};
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    render();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
